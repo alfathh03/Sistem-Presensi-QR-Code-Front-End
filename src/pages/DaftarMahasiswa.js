@@ -25,7 +25,7 @@ export default function DaftarMahasiswa() {
   const getMahasiswa = async () => {
     try {
       // GANTI IP INI SESUAI LAPTOP KAMU
-      const response = await axios.get("http://192.168.100.133:5000/api/mahasiswa");
+      const response = await axios.get("http://192.168.1.9:5000/api/mahasiswa");
       setMahasiswa(response.data);
     } catch (error) {
       console.error("Gagal mengambil data mahasiswa:", error);
@@ -38,7 +38,7 @@ export default function DaftarMahasiswa() {
 
     try {
       // Kirim ke Backend (Sekarang bawa data matkul)
-      await axios.post("http://192.168.100.133:5000/api/mahasiswa", {
+      await axios.post("http://192.168.1.9:5000/api/mahasiswa", {
         nama,
         nim,
         kelas,

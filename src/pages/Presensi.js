@@ -5,9 +5,9 @@ import axios from "axios";
 export default function Presensi() {
   const [matakuliah, setMatakuliah] = useState("");
   const [kelas, setKelas] = useState("");
-  
-  // BAGIAN INI YANG BIKIN WARNING SEBELUMNYA (Sekarang sudah dipakai di bawah)
-  const [waktu, setWaktu] = useState(5); 
+  // ==> BARU: State untuk Pertemuan
+  const [pertemuan, setPertemuan] = useState(1);
+  const [waktu, setWaktu] = useState(5);
   
   const [qrData, setQrData] = useState("");
 
@@ -21,14 +21,13 @@ export default function Presensi() {
     e.preventDefault();
     const timestamp = Date.now();
     
-    // GANTI IP INI SESUAI LAPTOP KAMU
-    const myIP = "192.168.100.133"; 
+    // PAKAI IP SESUAI LAPTOP 
+    const myIP = "192.168.1.9"; 
     
-    // URL Frontend (React)
     const baseURL = `http://${myIP}:3000/masuk-presensi`;
 
-    // ==> PERHATIKAN: Variabel 'waktu' sekarang dipakai di sini (&exp=${waktu})
-    const url = `${baseURL}?mk=${encodeURIComponent(matakuliah)}&kelas=${encodeURIComponent(kelas)}&exp=${waktu}&t=${timestamp}`;
+    // ==> UPDATE: Menambahkan &pertemuan=${pertemuan} ke dalam URL QR
+    const url = `${baseURL}?mk=${encodeURIComponent(matakuliah)}&kelas=${encodeURIComponent(kelas)}&pertemuan=${pertemuan}&exp=${waktu}&t=${timestamp}`;
 
     setQrData(url);
   };
@@ -42,13 +41,14 @@ export default function Presensi() {
     const dataAbsen = {
       mk: matakuliah,
       kelas: kelas,
+      // ==> UPDATE: Kirim data pertemuan ke backend
+      pertemuan: pertemuan,
       nim: nimMahasiswa,
       status: "Hadir",
       metode: "MANUAL_DOSEN",
     };
 
     try {
-      // Gunakan Port 5000 (Backend)
       const myIP = "192.168.100.133";
       await axios.post(`http://${myIP}:5000/api/absen`, dataAbsen);
       
@@ -76,12 +76,26 @@ export default function Presensi() {
             <label className="font-semibold block mb-1">Mata Kuliah</label>
             <input type="text" className="w-full px-3 py-2 border rounded-lg" value={matakuliah} onChange={(e) => setMatakuliah(e.target.value)} required />
           </div>
-          <div>
-            <label className="font-semibold block mb-1">Kelas</label>
-            <input type="text" className="w-full px-3 py-2 border rounded-lg" value={kelas} onChange={(e) => setKelas(e.target.value)} required />
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+                <label className="font-semibold block mb-1">Kelas</label>
+                <input type="text" className="w-full px-3 py-2 border rounded-lg" value={kelas} onChange={(e) => setKelas(e.target.value)} required />
+            </div>
+            {/* ==> BARU: Input untuk Pertemuan */}
+            <div>
+                <label className="font-semibold block mb-1">Pertemuan Ke-</label>
+                <input 
+                  type="number" 
+                  className="w-full px-3 py-2 border rounded-lg" 
+                  value={pertemuan} 
+                  min={1} 
+                  onChange={(e) => setPertemuan(e.target.value)} 
+                  required 
+                />
+            </div>
           </div>
 
-          {/* ==> PERHATIKAN: setWaktu dan waktu dipakai di sini */}
           <div>
             <label className="font-semibold block mb-1">Durasi Sesi (Menit)</label>
             <input 
@@ -103,8 +117,7 @@ export default function Presensi() {
           <div className="bg-white p-6 rounded-xl shadow-md flex flex-col items-center">
             <h3 className="text-lg font-bold mb-4">Scan QR Code</h3>
             <QRCodeCanvas value={qrData} size={250} />
-            <p className="mt-4 text-sm text-gray-500 font-mono bg-gray-100 p-2 rounded">
-              {/* Debugging URL untuk memastikan parameter t ada */}
+            <p className="mt-4 text-sm text-gray-500 font-mono bg-gray-100 p-2 rounded break-all">
               Log URL: {qrData.split('?')[1]}
             </p>
           </div>
